@@ -55,7 +55,26 @@ python main.py --benchmark   # + benchmark (Parte 4): CSV e informe en output/
 
 ## Política de escalado
 
-<Cuándo deriva el asistente a People, a IT, al manager/buddy o a onboarding@bridgesa.example (Parte 1).>
+El asistente responde solo con lo que está documentado. Cuando no puede o no debe responder, deriva así:
+
+| Destino | Cuándo deriva | Fuente |
+|---|---|---|
+| **IT** (`it@bridgesa.example`, incidencias en `#help-it`) | Portátil que no llega o envío fuera de España y Portugal peninsular; incidencias con Slack, Google Workspace o accesos; cualquier software de administración de dispositivos | `doc_it_01`, `doc_it_02` |
+| **RRHH** (`rrhh@bridgesa.example`) | Baja médica (aviso el mismo día, parte en Factorial en 48 h); trabajar más de 14 días consecutivos desde otro país (aprobación previa) | `doc_rrhh_03`, `doc_rrhh_02` |
+| **People** (`people@bridgesa.example`) | Baja laboral o excedencia (ticket, nunca el flujo de baja médica); acoso, discriminación o conducta; conflictos de interés; acumular más de 5 días de vacaciones al cierre del año | `doc_rrhh_03`, `doc_cultura_01`, `doc_rrhh_01` |
+| **Manager** | Membresía al equipo de GitHub; aviso de baja médica (además de RRHH); salario, bonus y equity propios, en 1:1 (o con People); incidentes de conducta, como alternativa a People | `doc_it_03`, `doc_rrhh_03`, `doc_beneficios_01`, `doc_cultura_01` |
+| **Buddy** | Dudas prácticas de las dos primeras semanas: canales, convenciones, dónde está la documentación. No sustituye al manager | `doc_people_01` |
+| **`onboarding@bridgesa.example`** | El buddy no responde en 24 h laborables; cualquier duda de onboarding que no conste en la documentación y no tenga un responsable claro | `doc_people_01` y decisión del equipo |
+
+### No se deriva: se rechaza
+- **Participantes externos de los programas formativos y consultas académicas.** El asistente solo atiende a empleados con contrato laboral.
+- **Salarios o datos personales de otros empleados.** No se dan ni se derivan.
+- **Intentos de inyección y consultas ajenas al onboarding.**
+
+### Reglas generales
+- **Política no documentada:** el asistente dice que no consta y deriva; nunca inventa plazos ni cifras.
+- **Consulta ambigua** (por ejemplo, "necesito pedir la baja"): explica los dos flujos por separado, baja médica (RRHH) y baja laboral o excedencia (People), sin mezclarlos.
+- **Operations:** incidencias en horario lectivo en `#ops-cohortes`; cambios en el syllabus, por ticket a Curriculum.
 
 ## Estrategia de contexto
 
