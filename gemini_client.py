@@ -3,9 +3,15 @@
 STUB del día 1: devuelve datos de prueba sin llamar a la API, para que el resto
 del equipo pueda trabajar desde el primer día. Mantened la firma.
 """
+import time
+
+from dotenv import load_dotenv
+from google import genai
 
 from config import MODEL, TEMPERATURE
 
+load_dotenv()
+client = genai.Client()     
 
 def llamar_llm(
     prompt: str,
@@ -28,6 +34,14 @@ def llamar_llm(
         "output_tokens": None,
         "total_tokens": None,
     }
-    if json_mode:
-        return "{}", metricas
-    return f"[stub {model}] Respuesta de prueba a un prompt de {len(prompt)} caracteres.", metricas
+    inicio = time.perf_counter()
+    respuesta = client.models.generate_content(
+        model=model,
+        contents=prompt,
+    )
+    fin = time.perf_counter()
+    metricas["elapsed_ms"] = round((fin - inicio) * 1000)
+    metricas["prompt_tokens"] = respuesta.usage_metadata.prompt_token_count
+    metricas["output_tokens"] = respuesta.usage_metadata.candidates_token_count
+    metricas["total_tokens"] = respuesta.usage_metadata.total_token_count
+    return respuesta.text, metricas
