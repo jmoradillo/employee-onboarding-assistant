@@ -9,6 +9,10 @@ from gemini_client import llamar_llm
 from prompts import construir_prompt_chat
 from validators import clasificar, validar
 
+MENSAJES_RECHAZO = {
+    "sensitive": "No puedo darte esa información. Para temas de salario o datos de otros empleados, consulta con tu manager o con People en una reunión 1:1.",
+    "out_of_scope": "Este canal es solo para el onboarding de empleados de Bridge SA. Para otras consultas, escribe a onboarding@bridgesa.example.",
+}
 
 def respuesta_ok(mensaje: str, data: dict | None = None) -> dict:
     return {"status": "ok", "mensaje": mensaje, "data": data or {}}
@@ -30,7 +34,7 @@ def procesar_turno(state: dict, mensaje: str) -> dict:
         return respuesta_ok(
             "Rechazado sin llamar al modelo",
             {
-                "respuesta": f"TODO: mensaje de rechazo para {categoria}",
+                "respuesta": MENSAJES_RECHAZO[categoria],
                 "docs_usados": [],
                 "metricas": None,
             },
