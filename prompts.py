@@ -11,7 +11,7 @@ Reglas:
 7. Responde en español, de forma breve, con un tono adecuado al perfil y al día de onboarding del empleado."""
 
 
-def construir_prompt_chat(empleado: dict, dia: int, docs: list, faq: list, pregunta: str) -> str:
+def construir_prompt_chat(empleado: dict, dia: int, docs: list, faq: list, pregunta: str, historial: list) -> str:
     bloque_empleado = f"""<empleado>
 Nombre: {empleado["nombre"]}
 Departamento: {empleado["departamento"]}
@@ -26,6 +26,10 @@ Dia de onboarding: {dia}
     for pregunta_faq in faq:
         lineas_faq.append(f"[{pregunta_faq['id']}] {pregunta_faq['pregunta']} → {pregunta_faq['respuesta_corta']}")
     texto_faq = "\n".join(lineas_faq)
+    lineas_historial = []
+    for mensaje_previo in historial:
+        lineas_historial.append(f"{mensaje_previo['role']}: {mensaje_previo['text']}")
+    texto_historial = "\n".join(lineas_historial)
     return f"""{REGLAS}
 
 {bloque_empleado}
@@ -37,6 +41,10 @@ Dia de onboarding: {dia}
 <faq>
 {texto_faq}
 </faq>
+
+<historial>
+{texto_historial}
+</historial>
 
 <pregunta>
 {pregunta}

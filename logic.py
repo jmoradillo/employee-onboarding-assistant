@@ -4,6 +4,7 @@ STUB del día 1: el flujo completo ya funciona con los stubs de los demás
 módulos. Mantened las firmas de procesar_turno y generar_checklist.
 """
 
+from config import MAX_HISTORY
 from context import seleccionar_contexto
 from gemini_client import llamar_llm
 from prompts import construir_prompt_chat
@@ -42,7 +43,8 @@ def procesar_turno(state: dict, mensaje: str) -> dict:
     empleado = state.get("empleado", {})
     dia = state.get("dia_onboarding", 1)
     docs, faq = seleccionar_contexto(mensaje, empleado, dia)
-    prompt = construir_prompt_chat(empleado, dia, docs, faq, mensaje)
+    historial = state["messages"][-MAX_HISTORY:]
+    prompt = construir_prompt_chat(empleado, dia, docs, faq, mensaje, historial)
     texto, metricas = llamar_llm(prompt)
 
     state["messages"].append({"role": "user", "text": mensaje})
