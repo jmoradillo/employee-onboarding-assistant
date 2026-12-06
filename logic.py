@@ -1,7 +1,6 @@
 """Orquestación: turno de chat y checklist (dueño: B).
 
-STUB del día 1: el flujo completo ya funciona con los stubs de los demás
-módulos. Mantened las firmas de procesar_turno y generar_checklist.
+Orquesta el chat (validación, contexto, prompt y modelo) y el checklist.
 """
 
 from config import MAX_HISTORY
@@ -21,9 +20,6 @@ def respuesta_error(mensaje: str, errores: list[str]) -> dict:
 
 def procesar_turno(state: dict, mensaje: str) -> dict:
     """Procesa un turno de chat. Fail-closed: valida y clasifica antes de llamar al modelo.
-
-    TODO (B, D3): prompt con <empleado>, <docs>, <historial> y <pregunta>,
-    tono según el perfil y día de onboarding; historial acotado a 4 turnos.
     """
     errores = validar(mensaje)
     if errores:
