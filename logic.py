@@ -6,6 +6,7 @@ módulos. Mantened las firmas de procesar_turno y generar_checklist.
 
 from context import seleccionar_contexto
 from gemini_client import llamar_llm
+from prompts import construir_prompt_chat
 from validators import clasificar, validar
 
 
@@ -41,8 +42,7 @@ def procesar_turno(state: dict, mensaje: str) -> dict:
     empleado = state.get("empleado", {})
     dia = state.get("dia_onboarding", 1)
     docs, faq = seleccionar_contexto(mensaje, empleado, dia)
-
-    prompt = f"TODO: prompt real con {len(docs)} docs y {len(faq)} FAQ\n\n{mensaje}"
+    prompt = construir_prompt_chat(empleado, dia, docs, faq, mensaje)
     texto, metricas = llamar_llm(prompt)
 
     state["messages"].append({"role": "user", "text": mensaje})
