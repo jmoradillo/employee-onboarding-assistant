@@ -65,7 +65,10 @@ def generar_checklist(empleado: dict, dia: int) -> dict:
     docs, _ = seleccionar_contexto(f"tareas del día {dia} de onboarding", empleado, dia)
     prompt = construir_prompt_checklist(empleado, dia, docs)
     texto, metricas = llamar_llm(prompt, json_mode=True)
-    checklist = json.loads(texto)
+    try:
+        checklist = json.loads(texto)
+    except json.JSONDecodeError:
+        return respuesta_error("Checklist rechazado", ["El modelo no devolvió un JSON válido."])
     return respuesta_ok(
         "Checklist generado",
         {"checklist": checklist, "docs_usados": [d["id"] for d in docs], "metricas": metricas},
