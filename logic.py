@@ -56,11 +56,23 @@ def procesar_turno(state: dict, mensaje: str) -> dict:
     )
 
 
+def validar_checklist(checklist: dict, empleado: dict, dia: int, docs: list) -> list[str]:
+    errores = []
+    if checklist.get("empleado_id") != empleado["id"]:
+        errores.append("empleado_id no coincide con el empleado pedido.")
+    if checklist.get("dia") != dia:
+        errores.append("dia no coincide con el dia pedido.")
+    ids_enviados = [doc["id"] for doc in docs]
+    for tarea in checklist.get("tareas", []):
+        if tarea.get("completada") is not False:
+            errores.append(f"{tarea.get('id')}: completada debe ser false.")
+        if tarea.get("fuente_doc") not in ids_enviados:
+            errores.append(f"{tarea.get('id')}: fuente_doc no está entre los documentos enviados.") 
+    return errores
+
+
 def generar_checklist(empleado: dict, dia: int) -> dict:
     """Genera el checklist JSON del día de onboarding (1–5).
-
-    TODO (B, D4): pedir el JSON al modelo (json_mode=True), parsearlo y validarlo.
-    STUB: checklist fijo con el formato del enunciado.
     """
     docs, _ = seleccionar_contexto(f"tareas del día {dia} de onboarding", empleado, dia)
     prompt = construir_prompt_checklist(empleado, dia, docs)
@@ -69,6 +81,9 @@ def generar_checklist(empleado: dict, dia: int) -> dict:
         checklist = json.loads(texto)
     except json.JSONDecodeError:
         return respuesta_error("Checklist rechazado", ["El modelo no devolvió un JSON válido."])
+    errores = validar_checklist(checklist, empleado, dia, docs)
+    if errores:
+        return respuesta_error("Checklist rechazado", errores)
     return respuesta_ok(
         "Checklist generado",
         {"checklist": checklist, "docs_usados": [d["id"] for d in docs], "metricas": metricas},
