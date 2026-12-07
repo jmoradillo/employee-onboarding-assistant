@@ -2,11 +2,12 @@
 
 Orquesta el chat (validación, contexto, prompt y modelo) y el checklist.
 """
+import json
 
 from config import MAX_HISTORY
 from context import seleccionar_contexto
 from gemini_client import llamar_llm
-from prompts import construir_prompt_chat
+from prompts import construir_prompt_chat, construir_prompt_checklist
 from validators import clasificar, validar
 
 MENSAJES_RECHAZO = {
@@ -61,20 +62,11 @@ def generar_checklist(empleado: dict, dia: int) -> dict:
     TODO (B, D4): pedir el JSON al modelo (json_mode=True), parsearlo y validarlo.
     STUB: checklist fijo con el formato del enunciado.
     """
-    checklist = {
-        "empleado_id": empleado.get("id"),
-        "dia": dia,
-        "tareas": [
-            {
-                "id": "t01",
-                "titulo": "[stub] Unirse a los canales obligatorios de Slack",
-                "completada": False,
-                "fuente_doc": "doc_it_02",
-            }
-        ],
-        "mensaje_resumen": "[stub] Checklist de prueba",
-    }
+    docs, _ = seleccionar_contexto(f"tareas del día {dia} de onboarding", empleado, dia)
+    prompt = construir_prompt_checklist(empleado, dia, docs)
+    texto, metricas = llamar_llm(prompt, json_mode=True)
+    checklist = json.loads(texto)
     return respuesta_ok(
-        "Checklist generado (stub)",
-        {"checklist": checklist, "docs_usados": ["doc_it_02"], "metricas": None},
+        "Checklist generado",
+        {"checklist": checklist, "docs_usados": [d["id"] for d in docs], "metricas": metricas},
     )
