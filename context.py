@@ -102,3 +102,27 @@ def seleccionar_contexto(consulta: str, empleado: dict, dia: int) -> tuple[list[
     y día de onboarding; máximo MAX_DOCS docs y MAX_FAQ FAQ.
     """
     return cargar_docs()[:MAX_DOCS], cargar_faq()[:MAX_FAQ]
+
+INTERESES_PERFIL = {
+    "dev_junior": {
+        "github", "repositorio", "hardware", "buddy", "checklist"
+    },
+    "comercial": {
+        "clientes", "confidencial", "datos", "hibrido", "presencia"
+    },
+    "remoto_eu": {
+        "convenio", "local", 
+    }
+}
+
+BONUS = 0.5
+def nota_doc(doc:dict, keywords: list[str], empleado: dict) -> float:
+    """Devuelve una nota de relevancia para un doc dado los keywords y el empleado."""
+    texto = texto_doc(doc)
+    nota = puntuar(texto, keywords)
+    if doc.get("departamento") == empleado.get("departamento"):
+        nota += BONUS
+    intereses = INTERESES_PERFIL.get(empleado.get("perfil"), set())
+    if puntuar(texto, intereses) > 0:
+        nota += BONUS
+    return nota
