@@ -32,8 +32,6 @@ Dia de onboarding: {dia}
     texto_historial = "\n".join(lineas_historial)
     return f"""{REGLAS}
 
-
-
 {bloque_empleado}
 
 <docs>
