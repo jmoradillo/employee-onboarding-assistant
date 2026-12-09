@@ -95,13 +95,23 @@ def texto_doc(doc) -> str:
     return doc["titulo"] + " " + doc["cuerpo"] + " " + " ".join(doc["tags"])
 
 
-def seleccionar_contexto(consulta: str, empleado: dict, dia: int) -> tuple[list[dict], list[dict]]:
-    """Devuelve (docs, faq) relevantes para la consulta, el empleado y el día.
+DEPARTAMENTOS_COMUNES = {"people", "it"}
 
-    TODO (A, D2): filtrar por departamento del empleado, keywords de la consulta
-    y día de onboarding; máximo MAX_DOCS docs y MAX_FAQ FAQ.
-    """
-    return cargar_docs()[:MAX_DOCS], cargar_faq()[:MAX_FAQ]
+def seleccionar_contexto(consulta: str, empleado: dict, dia: int) -> tuple[list[dict], list[dict]]:
+    """Devuelve (docs, faq) relevantes para la consulta, el empleado y el día."""
+    keywords = extraer_keywords(consulta)
+
+    candidatos = []
+    for doc in cargar_docs():
+        if doc.get("departamento") in DEPARTAMENTOS_COMUNES or doc.get("departamento") == empleado.get("departamento"):                  # 1. el doc es común O es del departamento del empleado
+            nota = nota_doc(doc, keywords, empleado)           # 2. la nota de este doc
+            if nota > 0:
+                candidatos.append((nota, doc))
+
+    candidatos.sort(key=lambda par: par[0], reverse=True)
+    docs = [doc for nota, doc in candidatos[:MAX_DOCS]]
+
+    return docs, cargar_faq()[:MAX_FAQ]
 
 INTERESES_PERFIL = {
     "dev_junior": {
