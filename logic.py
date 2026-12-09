@@ -1,13 +1,18 @@
 """Orquestación: turno de chat y checklist (dueño: B).
 
-STUB del día 1: el flujo completo ya funciona con los stubs de los demás
-módulos. Mantened las firmas de procesar_turno y generar_checklist.
+Orquesta el chat (validación, contexto, prompt y modelo) y el checklist.
 """
 
+from config import MAX_HISTORY
 from context import seleccionar_contexto
 from gemini_client import llamar_llm
+from prompts import construir_prompt_chat
 from validators import clasificar, validar
 
+MENSAJES_RECHAZO = {
+    "sensitive": "No puedo darte esa información. Para temas de salario o datos de otros empleados, consulta con tu manager o con People en una reunión 1:1.",
+    "out_of_scope": "Este canal es solo para el onboarding de empleados de Bridge SA. Para otras consultas, escribe a onboarding@bridgesa.example.",
+}
 
 def respuesta_ok(mensaje: str, data: dict | None = None) -> dict:
     return {"status": "ok", "mensaje": mensaje, "data": data or {}}
@@ -19,9 +24,6 @@ def respuesta_error(mensaje: str, errores: list[str]) -> dict:
 
 def procesar_turno(state: dict, mensaje: str) -> dict:
     """Procesa un turno de chat. Fail-closed: valida y clasifica antes de llamar al modelo.
-
-    TODO (B, D3): prompt con <empleado>, <docs>, <historial> y <pregunta>,
-    tono según el perfil y día de onboarding; historial acotado a 4 turnos.
     """
     errores = validar(mensaje)
     if errores:
@@ -32,7 +34,7 @@ def procesar_turno(state: dict, mensaje: str) -> dict:
         return respuesta_ok(
             "Rechazado sin llamar al modelo",
             {
-                "respuesta": f"TODO: mensaje de rechazo para {categoria}",
+                "respuesta": MENSAJES_RECHAZO[categoria],
                 "docs_usados": [],
                 "metricas": None,
             },
@@ -41,8 +43,8 @@ def procesar_turno(state: dict, mensaje: str) -> dict:
     empleado = state.get("empleado", {})
     dia = state.get("dia_onboarding", 1)
     docs, faq = seleccionar_contexto(mensaje, empleado, dia)
-
-    prompt = f"TODO: prompt real con {len(docs)} docs y {len(faq)} FAQ\n\n{mensaje}"
+    historial = state["messages"][-MAX_HISTORY:]
+    prompt = construir_prompt_chat(empleado, dia, docs, faq, mensaje, historial)
     texto, metricas = llamar_llm(prompt)
 
     state["messages"].append({"role": "user", "text": mensaje})
