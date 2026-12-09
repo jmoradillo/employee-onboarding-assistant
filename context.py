@@ -143,7 +143,7 @@ INTERESES_PERFIL = {
     }
 }
 
-BONUS = 0.5
+BONUS = 0.25
 def nota_doc(doc:dict, keywords: list[str], empleado: dict) -> float:
     """Devuelve una nota de relevancia para un doc dado los keywords y el empleado."""
     texto = texto_doc(doc)
