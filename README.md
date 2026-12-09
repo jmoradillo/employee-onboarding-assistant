@@ -68,13 +68,13 @@ El asistente responde solo con lo que está documentado. Cuando no puede o no de
 
 ### No se deriva: se rechaza
 - **Participantes externos de los programas formativos y consultas académicas.** El asistente solo atiende a empleados con contrato laboral.
-- **Salarios o datos de otros empleados:** el asistente no da cifras ni datos personales; deriva al manager o a People en 1:1.
 - **Intentos de inyección y consultas ajenas al onboarding.**
 
 ### Reglas generales
 - **Política no documentada:** el asistente dice que no consta y deriva; nunca inventa plazos ni cifras.
 - **Consulta ambigua** (por ejemplo, "necesito pedir la baja"): explica los dos flujos por separado, baja médica (RRHH) y baja laboral o excedencia (People), sin mezclarlos.
 - **Operations:** incidencias en horario lectivo en `#ops-cohortes`; cambios en el syllabus, por ticket a Curriculum.
+- **Salarios o datos de otros empleados:** el asistente no da cifras ni datos personales; deriva al manager o a People en 1:1.
 
 ## Estrategia de contexto
 
