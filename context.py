@@ -38,6 +38,49 @@ def normalizar(texto: str) -> str:
     texto = " ".join(texto.split())
     return texto
 
+STOPWORDS = {
+    # Preposiciones y conjunciones
+    "para", "desde", "hasta", "hacia", "entre", "sobre",
+    "pero", "aunque", "como", "cuando", "porque",
+
+    # Pronombres y determinantes
+    "ellos", "ellas", "unos", "unas",
+    "esto", "esta", "este", "estos", "estas",
+    "esos", "esas", "aquello", "aquel", "aquella",
+    "nosotros", "vosotros",
+
+    # Interrogativos
+    "donde", "cual", "cuales", "quien", "quienes",
+    "cuanto", "cuantos", "cuanta", "cuantas",
+
+    # Verbos genericos
+    "hacer", "hago", "hace", "estar", "estoy",
+    "esta", "estan", "haber", "habia",
+    "tengo", "tener", "tiene", "teneis", "tienen",
+    "puedo", "puede", "podria", "poder",
+    "debo", "debe", "deberia", "deber",
+    "quiero", "queria", "quisiera",
+    "necesito", "gustaria", "saber",
+    "somos", "siendo", "sido",
+
+    # Expresiones genericas
+    "tambien", "ademas", "algo", "algun",
+    "alguna", "algunos", "algunas", "otro", "otra",
+    "otros", "otras", "todo", "toda", "todos", "todas",
+    "favor", "hola", "buenas", "gracias",
+    "mucho", "mucha", "muchos", "muchas",
+    "podrias", "puedes", "podemos", "decirme",
+    "explicarme", "ayudarme", "indicarme"
+}
+
+KEEPWORDS = {"crm", "2fa", "git"}
+
+def extraer_keywords(consulta: str) -> list[str]:
+    """Extrae keywords de la consulta para la búsqueda de contexto.
+    """
+    consulta = normalizar(consulta)
+    return [palabra for palabra in consulta.split() if len(palabra) > 3 and palabra not in STOPWORDS or palabra in KEEPWORDS]
+
 
 def seleccionar_contexto(consulta: str, empleado: dict, dia: int) -> tuple[list[dict], list[dict]]:
     """Devuelve (docs, faq) relevantes para la consulta, el empleado y el día.
