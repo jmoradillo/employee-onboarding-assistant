@@ -109,6 +109,11 @@ def seleccionar_contexto(consulta: str, empleado: dict, dia: int) -> tuple[list[
     for doc in cargar_docs():
         if doc.get("departamento") in DEPARTAMENTOS_COMUNES or doc.get("departamento") == empleado.get("departamento"):                  # 1. el doc es común O es del departamento del empleado
             nota = nota_doc(doc, keywords, empleado)           # 2. la nota de este doc
+            if "primer_dia" in doc.get("tags", []):
+                if dia == 1:
+                    nota += BONUS
+                else:
+                    nota -= BONUS   # 3. si es el primer día, solo se muestran docs marcados como primer_dia
             if nota > 0:
                 candidatos.append((nota, doc))
 
