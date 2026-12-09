@@ -94,6 +94,10 @@ def texto_doc(doc) -> str:
     """Devuelve el texto de un doc para la búsqueda de keywords."""
     return doc["titulo"] + " " + doc["cuerpo"] + " " + " ".join(doc["tags"])
 
+def texto_faq(faq: dict) -> str:
+    """Devuelve el texto de un faq para la búsqueda de keywords."""
+    return faq["pregunta"] + " " + faq["respuesta_corta"] + " " + " ".join(faq["tags"])
+
 
 DEPARTAMENTOS_COMUNES = {"people", "it"}
 
@@ -111,7 +115,16 @@ def seleccionar_contexto(consulta: str, empleado: dict, dia: int) -> tuple[list[
     candidatos.sort(key=lambda par: par[0], reverse=True)
     docs = [doc for nota, doc in candidatos[:MAX_DOCS]]
 
-    return docs, cargar_faq()[:MAX_FAQ]
+    candidatas = []
+    for faq in cargar_faq():
+        nota = puntuar(texto_faq(faq), keywords)            # keywords de la consulta que hay en el texto de esta FAQ
+        if nota > 0:
+            candidatas.append((nota, faq))
+
+    candidatas.sort(key=lambda par: par[0], reverse=True)
+    faqs = [faq for nota, faq in candidatas[:MAX_FAQ]]
+
+    return docs, faqs
 
 INTERESES_PERFIL = {
     "dev_junior": {
