@@ -28,6 +28,16 @@ def buscar_empleado(empleado_id: str) -> dict:
             return emp
     raise ValueError(f"Empleado no encontrado: {empleado_id}")
 
+def normalizar(texto: str) -> str:
+    """Normaliza el texto para la búsqueda de keywords.
+    """
+    texto = texto.lower().replace("á", "a").replace("é", "e").replace("í", "i").replace("ó", "o").replace("ú", "u")
+    texto = texto.replace("ü", "u").replace("ñ", "n")
+    for signo in [".", ",", ";", ":", "¡", "!", "¿", "?", "(", ")", "[", "]", "{", "}", "\"", "'"]:
+        texto = texto.replace(signo, " ")
+    texto = " ".join(texto.split())
+    return texto
+
 
 def seleccionar_contexto(consulta: str, empleado: dict, dia: int) -> tuple[list[dict], list[dict]]:
     """Devuelve (docs, faq) relevantes para la consulta, el empleado y el día.
