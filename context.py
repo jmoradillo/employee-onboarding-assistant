@@ -81,6 +81,19 @@ def extraer_keywords(consulta: str) -> list[str]:
     consulta = normalizar(consulta)
     return [palabra for palabra in consulta.split() if len(palabra) > 3 and palabra not in STOPWORDS or palabra in KEEPWORDS]
 
+def puntuar(texto: str, keywords: list[str]) -> int:
+    """CUenta cuantas keywords aparecen en el texto."""
+    texto = normalizar(texto)
+    puntos = 0
+    for keyword in keywords:
+        if keyword in texto:
+            puntos += 1
+    return puntos
+
+def texto_doc(doc) -> str:
+    """Devuelve el texto de un doc para la búsqueda de keywords."""
+    return doc["titulo"] + " " + doc["cuerpo"] + " " + " ".join(doc["tags"])
+
 
 def seleccionar_contexto(consulta: str, empleado: dict, dia: int) -> tuple[list[dict], list[dict]]:
     """Devuelve (docs, faq) relevantes para la consulta, el empleado y el día.
