@@ -49,3 +49,31 @@ Dia de onboarding: {dia}
 <pregunta>
 {pregunta}
 </pregunta>"""
+
+def construir_prompt_checklist(empleado: dict, dia: int, docs: list) -> str:
+    lineas_docs = []
+    for doc in docs:
+        lineas_docs.append(f"[{doc['id']}] {doc['titulo']}: {doc['cuerpo']}")
+    texto_docs = "\n".join(lineas_docs)
+    ids_validos = ", ".join(doc["id"] for doc in docs)
+    return f"""Eres el asistente de onboarding de Bridge SA. Genera el plan de tareas del día {dia} de onboarding para este empleado.
+
+<empleado>
+Id: {empleado["id"]}
+Nombre: {empleado["nombre"]}
+Departamento: {empleado["departamento"]}
+Perfil: {empleado["perfil"]}
+</empleado>
+
+<docs>
+{texto_docs}
+</docs>
+
+Responde SOLO con un JSON con esta estructura:
+{{"empleado_id": "{empleado["id"]}", "dia": {dia}, "tareas": [{{"id": "t01", "titulo": "...", "completada": false, "fuente_doc": "..."}}], "mensaje_resumen": "..."}}
+
+Reglas:
+- Entre 2 y 5 tareas concretas, basadas solo en <docs> y adecuadas al día {dia}.
+- "fuente_doc" debe ser uno de estos ids: {ids_validos}.
+- "completada" siempre false.
+- Si es el día 1, prioriza accesos y bienvenida; a partir del día 2, no repitas tareas del día 1."""
