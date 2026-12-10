@@ -9,9 +9,9 @@ import sys
 from benchmark import ejecutar_benchmark
 from context import buscar_empleado, cargar_docs, cargar_faq
 from logic import generar_checklist, procesar_turno
+from report import generar_reporte_md, guardar_csv
 from seguridad import demo_robustez
 from state import inicializar_estado
-
 
 def titulo(texto: str) -> None:
     print("\n" + "=" * 60)
@@ -55,6 +55,9 @@ def main() -> None:
         titulo("5) Benchmark")
         filas = ejecutar_benchmark()
         print(f"  Filas: {len(filas)}")
+        csv_path = guardar_csv(filas)
+        md_path = generar_reporte_md(filas, csv_path)
+        print(f"  CSV: {csv_path}\n  Informe: {md_path}")
 
 
 if __name__ == "__main__":
