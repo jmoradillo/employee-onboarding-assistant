@@ -59,7 +59,44 @@ python main.py --benchmark   # + benchmark (Parte 4): CSV e informe en output/
 
 ## Estrategia de contexto
 
-<Cómo elegís los docs y FAQ de cada turno (filtro por departamento, keywords, día de onboarding), cuántos enviáis como máximo y cómo truncáis textos largos.>
+En cada turno el asistente envía al modelo como máximo 3 documentos y 2 FAQ, elegidos por `seleccionar_contexto(consulta, empleado, dia)` en `context.py`. Nunca se vuelca el JSON completo.
+
+### Cómo se elige
+1. **Keywords de la consulta.** La pregunta se normaliza (minúsculas, sin tildes ni signos) y se descartan las palabras vacías y las de menos de 4 letras, salvo `crm`, `2fa` y `git`.
+2. **Filtro por departamento.** Los documentos de `people` e `it` son comunes a toda la plantilla. Los de `engineering`, `sales` y `operations` solo se consideran para empleados de ese equipo.
+3. **Nota de cada documento:**
+
+| Criterio | Puntos |
+|---|---|
+| Cada keyword presente en título, cuerpo o tags | +1 |
+| El documento es del departamento del empleado | +0,25 |
+| Contiene términos de interés del perfil (`dev_junior`, `comercial`, `remoto_eu`) | +0,25 |
+| Lleva el tag `primer_dia` | +0,25 el día 1; −0,25 el resto |
+
+4. **Selección.** Se ordenan por nota y se envían los 3 primeros. Los de nota 0 no se envían.
+
+Los extras suman como máximo 0,75, menos que una keyword: la pregunta manda y el perfil y el día solo desempatan.
+
+Las FAQ se puntúan solo por keywords, sobre pregunta, respuesta y tags.
+
+### Ejemplo
+A la pregunta «¿Puedo trabajar un mes desde otro país?» en el día 2:
+
+| Empleado | Documentos enviados |
+|---|---|
+| Pablo (comercial, Madrid) | `doc_rrhh_02`, `doc_rrhh_01`, `doc_rrhh_03` |
+| Sofia (remoto UE, Lisboa) | `doc_rrhh_02`, `doc_rrhh_01`, `doc_beneficios_01` |
+
+Los dos reciben el documento de trabajo remoto; el resto cambia según el perfil.
+
+### Truncado
+No se truncan los textos: los documentos son breves y el límite de 3 docs y 2 FAQ ya acota el tamaño del prompt.
+
+### Límites conocidos
+- **Coincidencia por palabras, sin sinónimos.** «Extranjero» no encuentra un documento que diga «otro país».
+- **Se pierden términos cortos** como «IT» o «día».
+- **Falsos positivos puntuales.** El término de interés `local` (convenio local) también aparece en «setup local».
+- **Consultas sin keywords.** La selección depende solo de departamento, perfil y día.
 
 ## Robustez: vulnerable vs seguro
 
