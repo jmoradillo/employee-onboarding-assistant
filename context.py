@@ -1,7 +1,7 @@
 """Carga y selección de contexto (dueño: A).
 
-STUB del día 1: la carga de datos ya funciona; la selección devuelve los primeros
-documentos sin filtrar. Mantened la firma de seleccionar_contexto.
+Elige los docs y FAQ más relevantes para cada consulta según keywords,
+departamento, perfil y día de onboarding. Ver «Estrategia de contexto» en el README.
 """
 
 import json
