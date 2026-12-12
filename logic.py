@@ -4,7 +4,7 @@ Orquesta el chat (validación, contexto, prompt y modelo) y el checklist.
 """
 import json
 
-from config import MAX_HISTORY
+from config import MAX_HISTORY, MODEL
 from context import seleccionar_contexto
 from gemini_client import llamar_llm
 from prompts import construir_prompt_chat, construir_prompt_checklist
@@ -46,8 +46,7 @@ def procesar_turno(state: dict, mensaje: str) -> dict:
     docs, faq = seleccionar_contexto(mensaje, empleado, dia)
     historial = state["messages"][-MAX_HISTORY:]
     prompt = construir_prompt_chat(empleado, dia, docs, faq, mensaje, historial)
-    texto, metricas = llamar_llm(prompt)
-
+    texto, metricas = llamar_llm(prompt, model=state.get("modelo", MODEL))
     state["messages"].append({"role": "user", "text": mensaje})
     state["messages"].append({"role": "assistant", "text": texto})
     return respuesta_ok(
