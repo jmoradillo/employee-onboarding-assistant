@@ -1,6 +1,7 @@
 """Benchmark: cada caso × cada modelo (dueño: B en equipo de 3)."""
 
 import json
+import time
 
 from config import DATA_DIR, MODELS
 from context import buscar_empleado
@@ -56,4 +57,5 @@ def ejecutar_benchmark() -> list[dict]:
                     "error": str(exc),
                 })
                 print(f"  ERR {caso['id']} × {modelo}: {exc}")
+            time.sleep(13)
     return filas
