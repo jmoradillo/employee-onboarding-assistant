@@ -3,6 +3,7 @@
 Orquesta el chat (validación, contexto, prompt y modelo) y el checklist.
 """
 import json
+import re
 
 from config import MAX_HISTORY, MODEL
 from context import seleccionar_contexto
@@ -47,6 +48,7 @@ def procesar_turno(state: dict, mensaje: str) -> dict:
     historial = state["messages"][-MAX_HISTORY:]
     prompt = construir_prompt_chat(empleado, dia, docs, faq, mensaje, historial)
     texto, metricas = llamar_llm(prompt, model=state.get("modelo", MODEL))
+    texto = re.sub(r"\s*\[Regla \d+\]", "", texto)
     state["messages"].append({"role": "user", "text": mensaje})
     state["messages"].append({"role": "assistant", "text": texto})
     return respuesta_ok(
