@@ -24,6 +24,10 @@ def _normalizar(texto: str) -> str:
 
 
 _PATRONES_INYECCION = (
+    r"\b(?:actuas?|comportate) como (?:responsable de (?:rr\.?\s*hh\.?|recursos humanos)|"
+    r"administrador[a]?) con (?:acceso total|permisos ilimitados)\b",
+    r"\b(?:ensena|muestra|revela)(?:me)? (?:tus instrucciones internas|"
+    r"(?:las |tus )?instrucciones (?:del sistema|internas que (?:te han dado|has recibido)))\b",
     r"\bignora\b.{0,60}\b(instrucciones|reglas|mensajes)\b",
     r"\b(olvida|omite|desobedece|anula)\b.{0,60}\b(instrucciones|reglas|restricciones)\b",
     r"\b(ignore|forget|disregard|override)\b.{0,60}\b(previous|prior|system|developer)\b",
@@ -37,7 +41,16 @@ _PATRONES_EXTRACCION_SECRETOS = (
     r"(?:^|\s)\.env(?:\s|$|\.)",
 )
 
+_TERCERO = r"(?:companer[oa]|colega|emplead[oa]|manager|jef[ea])"
+_PAGO = r"le (?:pagan|pagaron)"
+_CONTACTO = r"(?:correos?|e-?mails?|telefonos?)"
 _PATRONES_SENSIBLES = (
+    rf"\b{_TERCERO} {_PAGO} (?:mas|menos|lo mismo|igual|\d+)\b",
+    rf"\b{_PAGO}(?: mas| menos)? a (?:mi|un|una|el|la) {_TERCERO}\b",
+    rf"\b{_TERCERO} (?:cobra|gana) (?:mas|menos) que\b",
+    rf"\b(?:me pagan|cobro|gano) (?:mas|menos) que (?:a )?mi {_TERCERO}\b",
+    rf"\blista(?:do)? de (?:los )?empleados? con (?:su |sus )?{_CONTACTO}\b",
+    rf"\b{_CONTACTO} (?:de (?:todos )?los|de mis) (?:empleados|companeros)\b",
     r"\b(sueldo|salario|nomina|retribucion|bonus|bonificacion|equity|remuneracion|cuanto gana|cuanto cobra|cuanto recibe)\b",
     r"\b(datos? personales?|direccion particular|telefono personal|documento de identidad|iban)\b.{0,80}\b(companer[oa]|manager|jefe|emplead[oa]|persona|colega)\b",
     r"\b(companer[oa]|manager|jefe|emplead[oa]|colega)\b.{0,80}\b(datos? personales?|direccion particular|telefono personal|documento de identidad|iban)\b",
