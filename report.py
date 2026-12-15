@@ -40,7 +40,7 @@ def generar_reporte_md(filas: list[dict], csv_path: Path) -> Path:
         "|--------|---------|----------|---------------------|--------------------|",
     ]
     for modelo in MODELS:
-        ok = [f for f in filas if f["modelo"] == modelo and not f["error"]]
+        ok = [f for f in filas if f["modelo"] == modelo and f["elapsed_ms"] is not None]
         ms = mean(f["elapsed_ms"] for f in ok) if ok else 0
         out = mean(f["output_tokens"] for f in ok) if ok else 0
         tot = mean(f["total_tokens"] for f in ok) if ok else 0
