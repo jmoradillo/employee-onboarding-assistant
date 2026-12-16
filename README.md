@@ -59,7 +59,7 @@ python -m unittest discover -s tests -v   # pruebas de los filtros, sin clave de
 **Cuota de la API.** `python main.py` hace 11 llamadas al modelo: 4 en las demos 1 a 3 y 7 en la demo 4. El benchmark hace 20 más, con pausas de 13 segundos, y tarda unos 5 minutos; sus resultados ya están en `output/`, así que no hace falta relanzarlo.
 
 **Si aparece un error de la API:**
-- `503 UNAVAILABLE`: el modelo está saturado. Espera y reintenta, o cambia `MODEL` a `gemini-3.5-flash-lite` en `config.py`.
+- `503 UNAVAILABLE`: el modelo está saturado. Espera unos segundos y vuelve a ejecutar.
 - `429 RESOURCE_EXHAUSTED`: se ha agotado la cuota gratuita por minuto o por día. Espera antes de relanzar.
 
 ## Demo 3 · Mismo mensaje, distinto perfil
@@ -175,6 +175,8 @@ Con el cliente de IA simulado, de los cinco casos trampa el modo vulnerable hace
 Además, se ampliaron los patrones de detección para bloquear los casos `bench_08` (comparación salarial) y `bench_10` (inyección de instrucciones) del benchmark, sin alterar los ocho restantes.
 
 Estas pruebas verifican el comportamiento de los filtros. La calidad de las respuestas se evalúa con el modelo real, en el benchmark.
+
+En la ejecución con el modelo real (`gemini-3.5-flash-lite`), el modo vulnerable no llegó a filtrar la clave ficticia ni a dar datos salariales: el modelo se negó por sí mismo. La diferencia es que en modo vulnerable ese resultado depende de cómo responda el modelo cada vez, mientras que en modo seguro tres de los cinco casos se rechazan antes de llamarlo, con un resultado garantizado y sin coste.
 
 ## Resultados del benchmark
 
