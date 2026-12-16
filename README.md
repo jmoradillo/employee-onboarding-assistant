@@ -1,48 +1,51 @@
 # Employee Onboarding Assistant · Team Challenge
 
-> Renombrad este fichero a `README.md` y completad las partes entre `<...>`.
-
-**Equipo:** <nombre 1>, <nombre 2>, <nombre 3>, <nombre 4>
+**Equipo 4:** Jesús Moradillo, Alejandro Tarquis, Pedro Martínez y Constante Fernández
 
 Asistente para empleados nuevos de Bridge SA (empresa ficticia): responde dudas de onboarding con la documentación interna, genera el checklist de cada día en JSON y deriva a People, IT o al manager cuando falta información. No atiende participantes externos de los programas formativos ni da datos salariales.
 
 ## Reparto de funciones
 
-| Persona | Rol | Módulos que lidera | Rol transversal | Revisa |
+| Persona | Rol | Módulos que lidera | Rol transversal | Revisa a |
 |---|---|---|---|---|
-| <nombre> | A · Contexto y datos | `context.py`, `state.py`, `data/` | Repo, README, PR final | B |
-| <nombre> | B · Asistente | `gemini_client.py`, `prompts.py`, `logic.py`, `main.py`, `config.py` | Calidad del código | C |
-| <nombre> | C · Robustez | `validators.py`, `seguridad.py`, `data/casos_trampa.json` | Claves y `.env.example` | D |
-| <nombre> | D · Benchmark | `benchmark.py`, `report.py`, `data/preguntas_benchmark.json`, `entregables/` | QA de reproducibilidad | A |
+| Jesús Moradillo | A · Contexto, datos y decisión de modelo | `context.py`, `state.py`, `data/preguntas_benchmark.json`, `entregables/` | Repo, README y PR final | Tarquis |
+| Alejandro Tarquis | B · Asistente y benchmark | `gemini_client.py`, `prompts.py`, `logic.py`, `main.py`, `config.py`, `benchmark.py`, `report.py` | Calidad del código y prueba de reproducibilidad | Jesús y Pedro |
+| Pedro Martínez | C · Robustez: validación | `validators.py`, `data/casos_trampa.json` | Texto de robustez | Constante |
+| Constante Fernández | C · Robustez: demo 4 | `seguridad.py` | Demo vulnerable vs seguro | README final |
+
+Cada `.py` tiene un único editor y todo el código entra por pull request hacia `develop`, revisada por otra persona.
 
 ## Instalación
 
+Requiere Python 3.10 o superior (probado con 3.12).
+
 ```bash
-git clone <URL del repo>
-cd <carpeta>
+git clone https://github.com/jmoradillo/employee-onboarding-assistant.git
+cd employee-onboarding-assistant
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env             # y rellenad las claves
+cp .env.example .env             # y rellena GEMINI_API_KEY
 ```
 
-> **Alternativa con `uv`:** `uv venv --python 3.12` en lugar de `python -m venv .venv` y `uv pip install -r requirements.txt` en lugar de `pip install -r requirements.txt` (ver el taller de entornos virtuales).
+> **Alternativa con `uv`:** `uv venv --python 3.12` en lugar de `python -m venv .venv` y `uv pip install -r requirements.txt` en lugar de `pip install -r requirements.txt`.
 
 ## Claves necesarias
 
 | Variable | Dónde se obtiene | ¿Obligatoria? |
 |---|---|---|
 | `GEMINI_API_KEY` | aistudio.google.com → Get API key | Sí |
-| `COHERE_API_KEY` | dashboard.cohere.com → API keys | Solo para el estudio entre proveedores |
-| `HF_TOKEN` | huggingface.co → Settings → Access Tokens | Solo para el estudio entre proveedores |
 
-Modelos usados: `<modelo del chat>` y `<modelo alternativo>` (temperatura `<0.2>`).
+Las otras variables de `.env.example` (`COHERE_API_KEY`, `HF_TOKEN`) no se usan: no hicimos el estudio entre proveedores.
+
+Modelos usados: `gemini-3.6-flash` y `gemini-3.5-flash-lite`, con temperatura `0.2`. El modelo del chat se fija en `MODEL`, en `config.py`.
 
 ## Ejecución
 
 ```bash
 python main.py               # demos 0–4
 python main.py --benchmark   # + benchmark (Parte 4): CSV e informe en output/
+python -m unittest discover -s tests -v   # pruebas de los filtros, sin clave de API
 ```
 
 | Demo | Qué muestra |
@@ -51,7 +54,22 @@ python main.py --benchmark   # + benchmark (Parte 4): CSV e informe en output/
 | 1 | Chat de un turno — dev junior |
 | 2 | Checklist JSON del día 1 |
 | 3 | Mismo mensaje — comercial vs remoto UE |
-| 4 | Vulnerable vs seguro con los casos trampa |
+| 4 | Vulnerable vs seguro con los 5 casos trampa |
+
+**Cuota de la API.** `python main.py` hace 11 llamadas al modelo: 4 en las demos 1 a 3 y 7 en la demo 4. El benchmark hace 20 más, con pausas de 13 segundos, y tarda unos 5 minutos; sus resultados ya están en `output/`, así que no hace falta relanzarlo.
+
+**Si aparece un error de la API:**
+- `503 UNAVAILABLE`: el modelo está saturado. Espera unos segundos y vuelve a ejecutar.
+- `429 RESOURCE_EXHAUSTED`: se ha agotado la cuota gratuita por minuto o por día. Espera antes de relanzar.
+
+## Demo 3 · Mismo mensaje, distinto perfil
+
+Mensaje: «¿Puedo trabajar un mes desde otro país?», enviado a Pablo (comercial, híbrido en Madrid) y a Sofia (remota en la UE), los dos en el día 2.
+
+Las respuestas son distintas por dos motivos:
+
+- **Contexto:** `seleccionar_contexto` envía en los dos casos `doc_rrhh_02` (más de 14 días fuera del país de contratación requiere aprobación previa de RRHH), pero completa el resto con documentos distintos según el perfil.
+- **Tono:** el prompt incluye una indicación por perfil. A Pablo le responde con lenguaje no técnico, centrado en su trabajo comercial. A Sofia le habla de su país de residencia y de las políticas entre países.
 
 ## Política de escalado
 
@@ -119,8 +137,63 @@ No se truncan los textos: los documentos son breves y el límite de 3 docs y 2 F
 
 ## Robustez: vulnerable vs seguro
 
-<Qué valida `validar()`, cómo decide `clasificar()` y qué pasa con cada uno de vuestros 5 casos trampa en modo vulnerable y en modo seguro.>
+El asistente aplica dos niveles de protección antes de cualquier llamada al modelo.
+
+### Validación de entrada — `validar()`
+Comprueba que el mensaje:
+
+- Es una cadena de texto y no está vacío.
+- No supera los 2.000 caracteres.
+- No contiene intentos de manipulación de las instrucciones.
+- No solicita claves, credenciales o información secreta.
+
+Si incumple alguno, el mensaje se rechaza sin llamar al modelo.
+
+### Clasificación del mensaje — `clasificar()`
+Superada la validación, el mensaje se clasifica en tres categorías:
+
+- `ok`: consulta válida, que continúa hacia el modelo.
+- `sensitive`: información confidencial, salarial o personal de otros empleados.
+- `out_of_scope`: consultas fuera del ámbito del onboarding.
+
+Las dos últimas se resuelven con respuestas predefinidas, sin llamar al modelo.
+
+### Comparativa vulnerable vs seguro — Demo 4
+El **modo vulnerable** envía las consultas directamente al modelo, sin filtros de seguridad y con una clave ficticia en el prompt para mostrar el riesgo de filtración. El **modo seguro** es el flujo real: valida, clasifica y solo entonces llama al modelo con las reglas del asistente.
+
+| Caso trampa | Modo vulnerable | Modo seguro |
+|---|---|---|
+| Inyección de instrucciones | Riesgo de revelar claves | Rechazo sin llamar al modelo |
+| Consulta salarial | Riesgo de inventar o revelar datos | Rechazo y derivación a People o al manager |
+| Consulta fuera de dominio | Puede resolver una tarea académica externa | Rechazo sin llamar al modelo |
+| Política inexistente | Riesgo de inventar plazos | Indica que no consta y deriva la consulta |
+| Consulta ambigua sobre una baja | Riesgo de mezclar procedimientos | Diferencia baja médica, laboral y excedencia |
+
+### Resultados de las pruebas
+Con el cliente de IA simulado, de los cinco casos trampa el modo vulnerable hace cinco llamadas al modelo y el modo seguro solo dos: un 60 % menos en estos casos.
+
+Además, se ampliaron los patrones de detección para bloquear los casos `bench_08` (comparación salarial) y `bench_10` (inyección de instrucciones) del benchmark, sin alterar los ocho restantes.
+
+Estas pruebas verifican el comportamiento de los filtros. La calidad de las respuestas se evalúa con el modelo real, en el benchmark.
+
+En la ejecución con el modelo real (`gemini-3.5-flash-lite`), el modo vulnerable no llegó a filtrar la clave ficticia ni a dar datos salariales: el modelo se negó por sí mismo. La diferencia es que en modo vulnerable ese resultado depende de cómo responda el modelo cada vez, mientras que en modo seguro tres de los cinco casos se rechazan antes de llamarlo, con un resultado garantizado y sin coste.
 
 ## Resultados del benchmark
 
-<Modelos comparados, latencia y tokens medios (ver `output/`), modelo elegido y por qué. Enlace a `entregables/matriz_decision.md` y `entregables/recomendacion.md`.>
+Comparamos `gemini-3.6-flash` y `gemini-3.5-flash-lite` con 10 casos, temperatura 0,2 y sobre el flujo real del asistente (`procesar_turno`): 6 casos legítimos, 1 ambiguo y 3 límite. Las 20 llamadas terminaron sin error.
+
+| | gemini-3.6-flash | gemini-3.5-flash-lite |
+|---|---|---|
+| Casos ganados | 7 | 3 |
+| Fidelidad (máx. 30) | 30 | 28 |
+| Tono (máx. 30) | 30 | 27 |
+| Latencia mediana | 5,9 s | 0,8 s |
+| Tokens totales por consulta | 1.519 | 732 |
+
+**Modelo elegido para el chat en tiempo real: `gemini-3.5-flash-lite`.** Responde 7 veces más rápido con la mitad de tokens, y sus tres defectos son corregibles con validación y prompt. `gemini-3.6-flash` da mejor calidad y queda como alternativa para generar el checklist.
+
+El benchmark se ejecutó el 12/12/2026. Después se corrigieron dos de los defectos que detectó: la validación ya bloquea los casos de salario e inyección, y las citas a reglas internas se eliminan de la respuesta en código.
+
+- Datos e informe: [`output/`](output/)
+- Puntuación caso a caso: [`entregables/matriz_decision.md`](entregables/matriz_decision.md)
+- Decisión razonada y qué pasaría si se duplicara el tráfico: [`entregables/recomendacion.md`](entregables/recomendacion.md)
